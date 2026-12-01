@@ -45,7 +45,7 @@ The project autosaves every 30 seconds. Settings go to localStorage; videos, mus
 
 Claude (`claude-sonnet-4-6`) handles the writing and planning; the rendering itself is ordinary, deterministic code.
 
-- **Script and plan.** `/api/script` writes or revises a Director's Script, and `/api/plan` turns a description into a scene-by-scene production plan. Both use structured output checked against a schema, so the reply is data the studio can load, not free text. Spoken voiceover and stage directions are kept in separate fields, so a gesture is never read aloud. A plan is only a plan: nothing is rendered or billed until the user reviews and edits it.
+- **Script and plan.** `/api/script` writes or revises a Director's Script, and `/api/plan` turns a description into a scene-by-scene production plan. Both use structured output checked against a schema, so the reply is data the studio can load, not free text. In a plan, spoken voiceover and presenter directions are separate fields, so a gesture is not read aloud. A plan is only a plan: nothing is rendered or billed until the user reviews and edits it.
 - **AI prompter.** `/api/command` turns a plain-English request ("move the avatar right and make it bigger") into a list of project edits. The studio applies them with undo, so a wrong edit can be reversed.
 - **Assist and translate.** `/api/assist` rewrites free-form notes into script syntax, and `/api/translate` translates subtitles. The script parser runs in the browser, so parsing needs no AI call.
 - **Voice.** The free avatar engine speaks through Workers AI (Deepgram Aura); HeyGen renders lip-synced presenters when a HeyGen key is set.
