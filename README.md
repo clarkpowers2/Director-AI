@@ -41,6 +41,16 @@ The project autosaves every 30 seconds. Settings go to localStorage; videos, mus
   The Presenter, Teacher, Anchor and Casual styles set the base motion and expressiveness. Gesture prompts only work on **photo avatars** and on **video avatars that support the Avatar V engine** (✋ badge); other avatars move naturally but ignore direction. The server drops the prompt rather than failing the line.
 - **Out-of-date gestures:** a clip's cache key is avatar + voice + text. Moving an effect target doesn't silently re-bill HeyGen; instead the studio shows "Update gestures (N)" to re-render just those lines.
 
+## How the AI parts work
+
+Claude (`claude-sonnet-4-6`) handles the writing and planning; the rendering itself is ordinary, deterministic code.
+
+- **Script and plan.** `/api/script` writes or revises a Director's Script, and `/api/plan` turns a description into a scene-by-scene production plan. Both use structured output checked against a schema, so the reply is data the studio can load, not free text. Spoken voiceover and stage directions are kept in separate fields, so a gesture is never read aloud. A plan is only a plan: nothing is rendered or billed until the user reviews and edits it.
+- **AI prompter.** `/api/command` turns a plain-English request ("move the avatar right and make it bigger") into a list of project edits. The studio applies them with undo, so a wrong edit can be reversed.
+- **Assist and translate.** `/api/assist` rewrites free-form notes into script syntax, and `/api/translate` translates subtitles. The script parser runs in the browser, so parsing needs no AI call.
+- **Voice.** The free avatar engine speaks through Workers AI (Deepgram Aura); HeyGen renders lip-synced presenters when a HeyGen key is set.
+- **Failures and access.** A failed Claude call returns a plain-English message, never the raw API error. Every API route except `/api/status` requires the studio access code, and API keys stay in Cloudflare secrets, never in the browser.
+
 ## Architecture
 
 - `src/lib/parser.ts`: the script parser. Its text output is identical to the API's; keep it in sync with `directorai-plugin/src/parser.js`.
@@ -84,3 +94,7 @@ Preview first: `npm run build && npx wrangler pages deploy dist --project-name d
 - Green screen replacement (WebGL)
 - Share preview links (needs cloud video storage)
 - Faster-than-real-time export that also works in background tabs
+
+## License
+
+MIT. See [LICENSE](LICENSE).
